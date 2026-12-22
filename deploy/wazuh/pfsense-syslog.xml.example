@@ -1,0 +1,10 @@
+<!-- Merge inside existing ossec_config; replace TEST-NET addresses with real private addresses.
+     Only pfSense's actual source IP is allowed. UDP syslog is unencrypted; isolate this path.
+     Do not replace Wazuh's existing secure agent listener. -->
+<remote>
+  <connection>syslog</connection>
+  <port>514</port>
+  <protocol>udp</protocol>
+  <allowed-ips>192.0.2.1</allowed-ips>
+  <local_ip>192.0.2.20</local_ip>
+</remote>

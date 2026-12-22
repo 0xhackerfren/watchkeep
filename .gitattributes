@@ -1,0 +1,10 @@
+# Determinism: shell scripts and unit files must always be LF, on every
+# platform and through every pipe, or guest scripts fail on '\r'.
+*.sh text eol=lf
+*.unit text eol=lf
+*.service text eol=lf
+plans/*.json text eol=lf
+# Scripts fetched and executed verbatim on Linux hosts (PVE/pfSense):
+# CRLF breaks shebang execution ("required file not found").
+deploy/host/*.py text eol=lf
+deploy/pfsense/*.php text eol=lf

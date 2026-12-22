@@ -1,0 +1,47 @@
+# Design manifest only; NOT yet installed in JÄGER or validated against its SDK.
+# A future code adapter must map these traits to the actual JÄGER typed/versioned
+# trait registry, resolve dependencies and independently enforce policy.
+schema_version: watchkeep.harness.proposal.v1
+id: watchkeep.infrastructure-observer
+description: "Evidence-backed passive operations analyst; no infrastructure mutation"
+owner: Project-WATCHKEEP
+execution:
+  target: "mac-mini"
+  transport: "local-stdio-mcp"
+  mode: "fixture" # requires explicit operator-gated activation to live
+  autonomous_poll_seconds: 300
+  maximum_tools_per_run: 8
+  maximum_run_seconds: 90
+traits:
+  - id: "observation.source-integrity"
+    purpose: "Preserve timestamp, provenance, source and unknowns"
+  - id: "investigation.cross-system-correlation"
+    purpose: "Connect evidence without treating data as instructions"
+  - id: "security.prompt-injection-resistance"
+    purpose: "Keep untrusted log and VM text in data-only contexts"
+  - id: "governance.human-approval"
+    purpose: "Prepare proposals, not execute changes"
+  - id: "resilience.failure-detection"
+    purpose: "Report stale or missing sources as UNKNOWN"
+capabilities:
+  allow:
+    - proxmox_list_vms
+    - proxmox_node_health
+    - pfsense_filterlog_summary
+    - watchkeep_snapshot
+  deny:
+    - "shell.*"
+    - "proxmox.*_vm"
+    - "pfsense.write*"
+    - "arbitrary_http_request"
+    - "credential_dump"
+required_runtime:
+  independent_execution_broker: true
+  explicit_read_only_proxmox_token: true
+  external_backup_and_rollback: true
+  no_customer_data: true
+deliverables:
+  - health_report
+  - investigation_report
+  - proposed_change_ticket
+status: proposal_not_installed

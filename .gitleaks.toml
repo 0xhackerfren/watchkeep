@@ -1,0 +1,40 @@
+# WATCHKEEP gitleaks configuration.
+# Default gitleaks rules plus private IPv4 rules, so a real LAN address
+# leaking into the public tree fails CI even though sync_public.py
+# deliberately does not blanket-fail private addresses (fixtures use
+# dummy ones). Example placeholder ranges are allowlisted below: the
+# 192.168.0.0/24 example range, and the example subnets that
+# sync_public.py substitutes for personal values in the public tree.
+
+title = "WATCHKEEP gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Example placeholder addresses used in documentation and test fixtures.
+# These are not real network addresses from any deployment.
+[allowlist]
+description = "Example placeholder private addresses in docs and fixtures"
+regexes = [
+    '''\b192\.168\.0\.\d{1,3}\b''',
+    '''\b192\.168\.10\.\d{1,3}\b''',
+    '''\b10\.20\.\d{1,3}\.\d{1,3}\b''',
+]
+
+[[rules]]
+id = "private-ipv4-10"
+description = "Private IPv4 address in the 10/8 range"
+regex = '''\b10\.\d{1,3}\.\d{1,3}\.\d{1,3}\b'''
+tags = ["network", "private-ip"]
+
+[[rules]]
+id = "private-ipv4-172-16-12"
+description = "Private IPv4 address in the 172.16/12 range"
+regex = '''\b172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}\b'''
+tags = ["network", "private-ip"]
+
+[[rules]]
+id = "private-ipv4-192-168"
+description = "Private IPv4 address in the 192.168/16 range"
+regex = '''\b192\.168\.\d{1,3}\.\d{1,3}\b'''
+tags = ["network", "private-ip"]

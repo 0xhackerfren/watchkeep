@@ -1,0 +1,38 @@
+# FILL OFFLINE / DO NOT COMMIT LIVE INVENTORY
+# No credentials, actual IPs, MACs, ISP access tokens, private keys, or client data in git.
+project: Project-WATCHKEEP
+environment: home-lab
+verified_at_utc: TBD
+hardware:
+  proxmox:
+    cpu_model: TBD
+    ram_gib: 32 # estimate; verify
+    donor_ssd_model: TBD
+    donor_ssd_backup_verified: false
+    old_pfsense_drive_preserved: true
+    nic_map:
+      - port_label: WAN_PHYSICAL
+        chipset: TBD
+        linux_ifname: TBD
+        purpose: WAN
+      - port_label: LAN_PHYSICAL
+        chipset: TBD
+        linux_ifname: TBD
+        purpose: VLAN_TRUNK
+    local_console_usable: false
+network:
+  current_pfsense_version_edition: TBD
+  wan_attachment: Calix_GigaCenter
+  fallback_wifi_verified_without_pfsense: false
+  vlan_tags:
+    trusted: TBD
+    management: TBD
+    streaming: 80
+  existing_AP: Calix_GigaSpire
+  pre_migration_xml_encrypted_offhost: false
+  management_reachability_without_pfsense: TBD
+controls:
+  offhost_backup_target_verified: false
+  rollback_boot_tested: false
+  live_agent_permissions: read_only
+  customer_data_allowed: false
