@@ -1,0 +1,7 @@
+<!-- On the Wazuh manager/collector: only after a relay writes valid one-JSON-object-per-line EVE.
+     Raw pfSense filterlog is NOT EVE JSON. No Wazuh agent installation on pfSense is assumed.
+     This file does not itself transport logs from the firewall. -->
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/log/watchkeep/suricata-eve.json</location>
+</localfile>

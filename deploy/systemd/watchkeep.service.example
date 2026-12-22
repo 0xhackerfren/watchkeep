@@ -1,0 +1,44 @@
+# WATCHKEEP 24/7 service (Linux example).
+#
+# Copy to /etc/systemd/system/watchkeep.service, edit the User, WorkingDirectory
+# and Environment lines for your site, then:
+#   systemctl daemon-reload && systemctl enable --now watchkeep
+#
+# The service runs the bounded observation loop into a private JSONL journal.
+# It never holds write credentials: the executor runs separately (see
+# scripts/run_provision.py) with its own identity. The MCP server is spawned
+# per session by the MCP client, not by this unit.
+#
+# Security notes:
+#   - run as a dedicated unprivileged user (create with useradd -r watchkeep)
+#   - NoNewPrivileges and ProtectSystem harden the unit; PrivateTmp keeps
+#     scratch files out of the shared /tmp
+#   - the journal path must be writable by the service user only
+
+[Unit]
+Description=WATCHKEEP infrastructure observer loop
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=watchkeep
+Group=watchkeep
+WorkingDirectory=/opt/watchkeep
+Environment=WATCHKEEP_MODE=live
+Environment=WATCHKEEP_JOURNAL=/var/lib/watchkeep/journal.jsonl
+# Secrets are loaded from the gitignored secrets directory by the process
+# itself; never put token values in this unit file.
+ExecStart=/opt/watchkeep/.venv/bin/watchkeep watch --live --interval 300 --output /var/lib/watchkeep/observations.jsonl
+Restart=on-failure
+RestartSec=30
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/watchkeep
+
+[Install]
+WantedBy=multi-user.target
