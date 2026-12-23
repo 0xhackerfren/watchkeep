@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/0xhackerfren/Project-WATCHKEEP/blob/main/schemas/triage.v1.schema.json",
+  "title": "WATCHKEEP deterministic triage v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mode",
+    "simulation",
+    "generated_at",
+    "read_only",
+    "verdict",
+    "findings",
+    "note"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "watchkeep.triage.v1"
+    },
+    "mode": {
+      "enum": [
+        "fixture",
+        "live"
+      ]
+    },
+    "simulation": {
+      "type": "boolean"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "read_only": {
+      "const": true
+    },
+    "verdict": {
+      "enum": [
+        "not_assessed",
+        "review_needed",
+        "no_obvious_findings_in_collected_telemetry"
+      ]
+    },
+    "note": {
+      "type": "string"
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity",
+          "source",
+          "evidence_index",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "evidence_index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

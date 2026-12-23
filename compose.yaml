@@ -1,0 +1,28 @@
+# WATCHKEEP containers. The demo profile needs zero secrets; the watch
+# profile mounts operator secrets read-only and journals into a named
+# volume. Bring up with: docker compose --profile demo up
+# or: docker compose --profile watch up
+services:
+  watchkeep:
+    build: .
+    image: watchkeep-infra:local
+    profiles: ["demo"]
+    command: ["watchkeep", "snapshot"]
+    read_only: true
+    cap_drop: ["ALL"]
+
+  watch:
+    build: .
+    image: watchkeep-infra:local
+    profiles: ["watch"]
+    environment:
+      WATCHKEEP_MODE: fixture
+      WATCHKEEP_JOURNAL: /var/lib/watchkeep/journal.jsonl
+    volumes:
+      - watchkeep-journal:/var/lib/watchkeep
+      - ./secrets:/run/secrets:ro
+    command: ["watchkeep", "watch", "--output", "/var/lib/watchkeep/journal.jsonl"]
+    cap_drop: ["ALL"]
+
+volumes:
+  watchkeep-journal:

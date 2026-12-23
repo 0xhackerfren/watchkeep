@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/0xhackerfren/Project-WATCHKEEP/blob/main/schemas/snapshot.v1.schema.json",
+  "title": "WATCHKEEP observation snapshot v1",
+  "description": "Read-only evidence snapshot. Success of telemetry reads never proves overall security or healthy routing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mode",
+    "simulation",
+    "generated_at",
+    "read_only",
+    "assessment",
+    "unknown_sources",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "watchkeep.snapshot.v1"
+    },
+    "mode": {
+      "enum": [
+        "fixture",
+        "live"
+      ]
+    },
+    "simulation": {
+      "type": "boolean"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "read_only": {
+      "const": true
+    },
+    "assessment": {
+      "enum": [
+        "not_assessed",
+        "incomplete",
+        "telemetry_received_not_security_verified"
+      ]
+    },
+    "unknown_sources": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "collected_at",
+          "status",
+          "data",
+          "evidence_class"
+        ],
+        "properties": {
+          "source": {
+            "enum": [
+              "proxmox.list_vms",
+              "proxmox.node_health",
+              "proxmox.guest_inventory",
+              "proxmox.task_recent",
+              "pfsense.filterlog_summary",
+              "pfsense.interface_summary",
+              "pfsense.gateway_summary",
+              "proxmox.storage_summary",
+              "wazuh.agent_summary",
+              "nas.capacity",
+              "backup.last_tested_restore"
+            ]
+          },
+          "collected_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "unknown"
+            ]
+          },
+          "data": {
+            "type": "object"
+          },
+          "evidence_class": {
+            "enum": [
+              "simulation",
+              "observation"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

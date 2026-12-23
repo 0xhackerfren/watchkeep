@@ -1,0 +1,14 @@
+{
+  "_comment": "Example local MCP client configuration. Copy to .cursor/mcp.json and adjust paths; never commit the resolved file or put API keys here. Fixture mode makes no network calls. Use the project venv so dependency pins stay isolated from global tools. WATCHKEEP_JOURNAL must be an absolute path: the status skill and watchkeep_propose_change append auditable records there; proposals are plan-only records and never execute anything.",
+  "mcpServers": {
+    "watchkeep-observer": {
+      "command": "D:\\Path\\To\\Project-WATCHKEEP\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "watchkeep.mcp_server"],
+      "env": {
+        "WATCHKEEP_MODE": "fixture",
+        "PYTHONPATH": "D:\\Path\\To\\Project-WATCHKEEP\\src",
+        "WATCHKEEP_JOURNAL": "C:\\Users\\you\\.watchkeep\\journals\\mcp.jsonl"
+      }
+    }
+  }
+}

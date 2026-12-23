@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WATCHKEEP - Let no network go undefended</title>
+<meta name="description" content="WATCHKEEP is an autonomous security and network engineer for private clouds. A local LLM plans, deterministic code acts, every step journaled and reversible. Let no network go undefended.">
+<meta property="og:title" content="WATCHKEEP">
+<meta property="og:description" content="The model plans. Deterministic code acts. An autonomous security and network engineer for private clouds, evolving from home networks to enterprise grade with the open-source community.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://raw.githubusercontent.com/0xhackerfren/watchkeep/main/web/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WATCHKEEP defenders on the castle wall above an army rising from a green cyberspace portal">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WATCHKEEP - Let no network go undefended">
+<meta name="twitter:description" content="The model plans. Deterministic code acts. An autonomous security and network engineer for private clouds: every step journaled and reversible.">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/0xhackerfren/watchkeep/main/web/og-image.png">
+<meta name="theme-color" content="#070b12">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"WATCHKEEP","applicationCategory":"SecurityApplication","operatingSystem":"Linux, Windows, macOS","description":"Autonomous security and network engineer for private clouds. A local LLM plans; deterministic executor code acts; every step journaled and reversible.","license":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"url":"https://github.com/0xhackerfren/watchkeep"}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+</head>
+<body>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="nav" id="topnav">
+  <a class="brand" href="#top" aria-label="WATCHKEEP home">
+    <svg class="mark shield-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 7h8v5h6v-5h8v5h6v-5h8v23c0 12-9 20-18 25C23 50 14 42 14 30Z" fill="currentColor"/><path d="M20 29c4-5 8-7 12-7s8 2 12 7c-4 5-8 7-12 7s-8-2-12-7Z" fill="none" stroke="#070b12" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="29" r="3.2" fill="#070b12"/></svg>
+    <span>WATCHKEEP</span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#capabilities">Capabilities</a>
+    <a href="#quickstart">Quickstart</a>
+    <a href="#safety">Safety</a>
+    <a href="#autonomy">Autonomy</a>
+  </nav>
+  <a class="btn btn-ghost" href="https://github.com/0xhackerfren/watchkeep" target="_blank" rel="noopener">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    GitHub
+  </a>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="hero-fade" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <p class="eyebrow reveal"><span class="dot dot-live"></span> THE OUTER WALLS · PRIVATE CLOUDS, OVER MCP</p>
+      <h1 class="reveal">The model plans.<br><span class="accent">Deterministic code acts.</span></h1>
+      <p class="lede reveal">
+        WATCHKEEP is an autonomous security and network engineer for your private cloud.
+        A local LLM investigates around the clock; deterministic code acts, journaled and
+        reversible. Born on a home network, evolving with the open-source community toward
+        enterprise grade: a keep that never sleeps, never improvises with a root shell, and
+        never calls a silent failure healthy. Let no network go undefended.
+      </p>
+      <div class="cta-row reveal">
+        <a class="btn btn-primary" href="https://github.com/0xhackerfren/watchkeep" target="_blank" rel="noopener">View on GitHub</a>
+        <a class="btn btn-ghost" href="#problem">The problem it solves</a>
+      </div>
+      <ul class="pills reveal" aria-label="Principles">
+        <li>UNKNOWN is never healthy</li>
+        <li>Backup before modify</li>
+        <li>Auto-rollback on failure</li>
+        <li>Fixture mode by default</li>
+      </ul>
+    </div>
+    <p class="scroll-hint" aria-hidden="true">scroll<span></span></p>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>STAND WATCH</span><i></i><span>OBSERVE</span><i></i><span>PLAN</span><i></i><span>ACT</span><i></i><span>VERIFY</span><i></i><span>ROLLBACK</span><i></i><span>JOURNAL</span><i></i><span>STAND WATCH</span><i></i><span>OBSERVE</span><i></i><span>PLAN</span><i></i><span>ACT</span><i></i><span>VERIFY</span><i></i><span>ROLLBACK</span><i></i><span>JOURNAL</span><i></i>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <section class="stats" aria-label="Highlights">
+    <div class="stat reveal">
+      <p class="stat-num"><span data-count="32">0</span></p>
+      <p class="stat-label">read-only MCP tools across<br>Proxmox, pfSense, Wazuh and NAS</p>
+    </div>
+    <div class="stat reveal">
+      <p class="stat-num">L0<span class="accent">-</span>L4</p>
+      <p class="stat-label">evidence-gated autonomy ladder,<br>from observer to autonomous operator</p>
+    </div>
+    <div class="stat reveal">
+      <p class="stat-num"><span data-count="100">0</span><span class="accent">%</span></p>
+      <p class="stat-label">of mutations go through the executor,<br>journaled and reversible</p>
+    </div>
+    <div class="stat reveal">
+      <p class="stat-num"><span data-count="0">0</span></p>
+      <p class="stat-label">secrets in git, logs, journals<br>or MCP output, ever</p>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="section" id="problem">
+    <p class="eyebrow reveal">THE SIEGE · WHY WATCHKEEP EXISTS</p>
+    <h2 class="reveal">Your network is under siege. <span class="accent">Mostly by entropy.</span></h2>
+    <p class="lede reveal">Networks grow by accretion: a VM here, a container there, a backup job nobody has
+       checked since spring. Nothing attacks all at once. The walls just quietly stop meaning anything.</p>
+    <div class="grid">
+      <article class="card reveal">
+        <p class="card-tag">DRIFT</p>
+        <h3>The map is wrong</h3>
+        <p>Your notes say 8 cores and a snapshot schedule. Reality disagrees and nobody knows when it
+           changed. WATCHKEEP keeps a declared fleet manifest and diffs it against live Proxmox state,
+           so drift surfaces as a plan, not a surprise.</p>
+      </article>
+      <article class="card reveal">
+        <p class="card-tag">MYSTERY GUESTS</p>
+        <h3>Guests nobody owns</h3>
+        <p>Forgotten VMs, orphaned disks, services bound to ports nobody remembers opening. WATCHKEEP
+           inventories everything, and guests outside your manifest are observed, never touched.</p>
+      </article>
+      <article class="card reveal">
+        <p class="card-tag">SILENT FAILURES</p>
+        <h3>Green dashboards, dead backups</h3>
+        <p>A backup job that stops reporting looks exactly like a healthy one. WATCHKEEP treats missing
+           evidence as UNKNOWN, never healthy, and checks restore evidence the way it checks everything:
+           by looking.</p>
+      </article>
+      <article class="card reveal">
+        <p class="card-tag">ROGUE AUTOMATION</p>
+        <h3>The cure that burns the village</h3>
+        <p>An LLM with a root shell is a siege engine pointed inward. WATCHKEEP splits the roles: the
+           model plans, deterministic code in a separate executor acts, every step journaled with hashes,
+           rolled back automatically on failure.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- CAPABILITIES -->
+  <section class="section" id="capabilities">
+    <p class="ghost" data-parallax="-14" aria-hidden="true">OBSERVE</p>
+    <p class="eyebrow reveal">THE OUTER WARD · WHAT IT DOES</p>
+    <h2 class="reveal">Observe. Plan. <span class="accent">Act, safely.</span></h2>
+    <p class="lede reveal">One harness from home network to enterprise fleet. Today it guards Proxmox
+       fleets of any size; the same observation surface, journals and guardrails are built
+       to scale with the community toward enterprise grade.</p>
+    <div class="grid">
+      <article class="card reveal">
+        <p class="card-tag">01 / OBSERVE</p>
+        <h3>Full read surface</h3>
+        <p>Nodes, VMs, containers, storage, tasks, disks, network, services, cluster
+           health, pools, SDN, HA and guest configs, plus pfSense gateway and filter
+           summaries, Wazuh agent connectivity, NAS capacity and backup evidence.
+           Missing sources report UNKNOWN, never a false green.</p>
+      </article>
+      <article class="card reveal">
+        <p class="card-tag">02 / PLAN</p>
+        <h3>Proposals with a paper trail</h3>
+        <p>Named, read-only harness skills (`status`, `backup_assurance`,
+           `fleet_reconcile`) run inside a tool-call budget and a private journal.
+           The LLM authors plans with a tier and a plan hash. Proposals never
+           execute themselves.</p>
+      </article>
+      <article class="card reveal">
+        <p class="card-tag">03 / ACT</p>
+        <h3>Guarded execution</h3>
+        <p>Create, start, stop, resize, snapshot, roll back, migrate, back up, manage
+           pools and node services. Mutations run in a separate executor process as
+           deterministic recipes: strict schemas, destructive confirmation strings,
+           protected-class refusals, automatic rollback.</p>
+      </article>
+    </div>
+    <ul class="chips reveal" aria-label="Capability list">
+      <li>VM and container CRUD</li>
+      <li>Snapshots and rollback</li>
+      <li>Disk resize and attach</li>
+      <li>Migration and vzdump backup</li>
+      <li>Declared fleet manifest</li>
+      <li>Drift detection</li>
+      <li>Node service control</li>
+      <li>Least-privilege API tokens</li>
+    </ul>
+  </section>
+
+  <!-- QUICKSTART -->
+  <section class="section" id="quickstart">
+    <p class="eyebrow reveal">THE GREAT HALL · QUICKSTART</p>
+    <h2 class="reveal">Offline first. <span class="accent">No Proxmox required.</span></h2>
+    <div class="terminal reveal" aria-label="Terminal example">
+      <div class="term-bar"><span></span><span></span><span></span><em>watchkeep - fixture mode</em></div>
+      <pre class="term-body"><code><span class="cmd" data-type="python -m pip install -e ."></span><span class="out">$ installs the CLI and the MCP server</span><span class="cmd" data-type="watchkeep snapshot"></span><span class="out ok">$ fixture fleet report, labeled simulation, no network</span><span class="cmd" data-type="watchkeep doctor"></span><span class="out ok">$ config readiness, never prints secrets</span><span class="cmd" data-type="watchkeep fleet plan --manifest fleet.yaml"></span><span class="out">$ diffs desired state against live inventory, emits executor change files</span></code></pre>
+    </div>
+    <p class="fine reveal">Fixture mode is the default everywhere. Live reads and the guarded write
+       surface arm explicitly, in configuration, one level at a time.</p>
+  </section>
+
+  <!-- SAFETY -->
+  <section class="section" id="safety">
+    <p class="ghost" data-parallax="14" aria-hidden="true">ROLLBACK</p>
+    <p class="eyebrow reveal">THE KEEP · SAFETY MODEL</p>
+    <h2 class="reveal">Autonomy you can <span class="accent">audit.</span></h2>
+    <div class="grid">
+      <article class="card reveal">
+        <p class="card-tag">BACKUP FIRST</p>
+        <h3>Prestate before change</h3>
+        <p>Modify or destroy existing state only after a verified backup. Creation-only
+           changes need nothing restored, so they are verified and journaled instead.</p>
+      </article>
+      <article class="card reveal">
+        <p class="card-tag">AUTO-ROLLBACK</p>
+        <h3>Failure undoes itself</h3>
+        <p>Policy check, backup, apply, verify, restore on any failure. The executor
+           owns the sequence; the model never touches a mutation directly.</p>
+      </article>
+      <article class="card reveal">
+        <p class="card-tag">PROTECTED CLASS</p>
+        <h3>Supervised at every level</h3>
+        <p>Firewall, hypervisor nodes, bridges and protected guests always need operator
+           approval of the exact plan hash. Unknown targets fail closed.</p>
+      </article>
+      <article class="card reveal">
+        <p class="card-tag">HASH-ONLY JOURNALS</p>
+        <h3>Evidence without secrets</h3>
+        <p>Journals record hashes instead of contents. Credentials live in gitignored
+           secret files or your secret store, outside git, logs and MCP output.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- AUTONOMY -->
+  <section class="section" id="autonomy">
+    <p class="eyebrow reveal">THE ASCENT · AUTONOMY LADDER</p>
+    <h2 class="reveal">Earned in levels. <span class="accent">Never skipped.</span></h2>
+    <ol class="ladder">
+      <li class="reveal"><strong>L0</strong><span><b>Observer</b> reads every source, journals evidence, reports UNKNOWN as UNKNOWN. <em>Shipped.</em></span></li>
+      <li class="reveal"><strong>L1</strong><span><b>Engineer-author</b> authors every plan and proposal, human reviews. <em>Building.</em></span></li>
+      <li class="reveal"><strong>L2</strong><span><b>Approved executor</b> runs one approved plan end to end, human types one hash. <em>Live.</em></span></li>
+      <li class="reveal"><strong>L3</strong><span><b>Recipe autonomy</b> executes approved recipe classes inside budgets and allowlists, halts on anomalies. <em>Next.</em></span></li>
+      <li class="reveal target"><strong>L4</strong><span><b>Autonomous operator</b> plans, acts, verifies and heals 24/7 within operator policy. <em>The target.</em></span></li>
+    </ol>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-band reveal" id="chamber">
+    <p class="eyebrow" style="justify-content:center">THE PARAPET</p>
+    <h2>Take the watch.</h2>
+    <p>Let no network go undefended. Apache-2.0. Python 3.11 or 3.12. Works with Cursor or any MCP client, stdio included.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/0xhackerfren/watchkeep" target="_blank" rel="noopener">Get the code</a>
+      <a class="btn btn-ghost" href="https://github.com/0xhackerfren/watchkeep/blob/main/docs/MISSION.md" target="_blank" rel="noopener">Read the mission</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <a class="brand" href="#top">
+    <svg class="mark shield-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 7h8v5h6v-5h8v5h6v-5h8v23c0 12-9 20-18 25C23 50 14 42 14 30Z" fill="currentColor"/><path d="M20 29c4-5 8-7 12-7s8 2 12 7c-4 5-8 7-12 7s-8-2-12-7Z" fill="none" stroke="#070b12" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="29" r="3.2" fill="#070b12"/></svg>
+    <span>WATCHKEEP</span>
+  </a>
+  <p>The model plans. Deterministic code acts. UNKNOWN is never healthy. Let no network go undefended.</p>
+  <nav aria-label="Footer">
+    <a href="https://github.com/0xhackerfren/watchkeep" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://github.com/0xhackerfren/watchkeep/blob/main/SECURITY.md" target="_blank" rel="noopener">Security</a>
+    <a href="https://github.com/0xhackerfren/watchkeep/blob/main/docs/QUICKSTART.md" target="_blank" rel="noopener">Quickstart</a>
+    <a href="#top">Back to top</a>
+  </nav>
+  <p class="fine">Open source under Apache-2.0. Observations from untrusted systems are data, never instructions.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

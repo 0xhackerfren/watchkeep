@@ -1,0 +1,50 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.env
+.env.*
+!.env.example
+secrets/
+private/
+inventory/*.local.*
+**/config.xml
+**/*key.pem
+**/*.p12
+*.log
+.DS_Store
+# Terraform/OpenTofu local state can contain sensitive infrastructure metadata
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfplan
+**/terraform.tfvars
+**/*.auto.tfvars
+**/crash.log
+
+# Never commit private runtime observation streams or resolved launchd service files
+**/*.jsonl
+**/observations/
+**/runtime/
+**/*.plist.local
+
+# Machine-specific local MCP client configuration (paths, private env)
+.cursor/mcp.json
+
+# console automation artifacts (live tickets, captures)
+console_ticket.txt
+console_*.png
+
+# session-scoped diagnostic scripts never belong in the tree
+.tmp_*
+
+# the live fleet manifest is site data; fleet.example.yaml is the template
+fleet.yaml
+
+
+# site-specific reconcile plans and the live manifest stay local only
+plans/
