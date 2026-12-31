@@ -1,0 +1,34 @@
+{
+  "name": "watchkeep",
+  "displayName": "Watchkeep",
+  "version": "0.2.0",
+  "description": "Autonomous security and network engineer for private clouds: observe Proxmox, pfSense, Wazuh, NAS, backup evidence, and Tailscale through a read-only MCP surface, journaled harness skills, and plan-only proposals. Mutations never run inside the agent process; they execute as deterministic recipes in a separate executor under the autonomy ladder.",
+  "author": {
+    "name": "Watchkeep Authors"
+  },
+  "publisher": "Watchkeep Authors",
+  "repository": "https://github.com/0xhackerfren/watchkeep",
+  "keywords": [
+    "security",
+    "network-engineer",
+    "proxmox",
+    "pfsense",
+    "wazuh",
+    "tailscale",
+    "mcp",
+    "automation"
+  ],
+  "category": "security",
+  "tags": [
+    "proxmox",
+    "homelab",
+    "observer",
+    "change-control"
+  ],
+  "rules": "rules/",
+  "agents": "agents/",
+  "skills": "skills/",
+  "commands": "commands/",
+  "hooks": "hooks/hooks.json",
+  "mcpServers": "mcp.json"
+}

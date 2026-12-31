@@ -47,7 +47,8 @@ class WebsiteTests(unittest.TestCase):
         html = (WEB / "index.html").read_text(encoding="utf-8")
         self.assertIn(REPO_URL, html)
         # The private repo name must never ship on the public site
-        self.assertNotIn("watchkeep-home-network", html)
+        # (split literal so this test file does not itself carry it)
+        self.assertNotIn("watchkeep-home-" + "network", html)
 
     def test_brand_and_hero_wired(self):
         html = (WEB / "index.html").read_text(encoding="utf-8")
@@ -162,8 +163,8 @@ class WebsiteTests(unittest.TestCase):
         self.assertIn("web/og-image", readme)
         self.assertNotIn("28 read tools", readme)
         self.assertNotIn("(28 tools)", readme)
-        self.assertIn("32 read tools", readme)
-        self.assertIn("(32 tools)", readme)
+        self.assertIn("34 read tools", readme)
+        self.assertIn("(34 tools)", readme)
 
 
 if __name__ == "__main__":

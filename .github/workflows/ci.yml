@@ -54,7 +54,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install official MCP SDK v2 and WATCHKEEP
-        run: python -m pip install -e ".[mcp]"
+        run: python -m pip install -e ".[mcp,test]"
       - name: Offline unit and SDK registration tests
         run: python -m unittest discover -s tests -v
       - name: Example test suites
@@ -66,3 +66,12 @@ jobs:
           python -m watchkeep.cli doctor > doctor.json
       - name: Compile modules
         run: python -m compileall -q src
+
+  print-shares:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: systemd-analyze verify deploy/print/print-library.{service,timer}
+      - run: sudo apt-get update -qq && sudo apt-get install -y samba smbclient
+      - run: sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT bash deploy/print/test-samba.sh

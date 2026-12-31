@@ -1,5 +1,7 @@
 """Offline tests for the PVE VNC console driver: protocol, keysyms, guard."""
 import asyncio
+import importlib.util
+import os
 import struct
 import sys
 import unittest
@@ -183,6 +185,50 @@ class RfbProtocolTests(unittest.TestCase):
         self.assertEqual(typed_keysyms("a"), [0x61])
         self.assertEqual(typed_keysyms(";"), [0x3B])
         self.assertEqual(typed_keysyms("A"), [0xFFE1, 0x41])
+
+
+@unittest.skipUnless(importlib.util.find_spec("mcp"), "Install optional MCP SDK v2 to run tool tests")
+class TermConsoleMcpTests(unittest.IsolatedAsyncioTestCase):
+    """LXC guests use termproxy, not VNC: the MCP surface must expose both."""
+
+    async def _tool_names(self, console_on: bool):
+        from watchkeep.mcp_server import build_mcp
+        old = os.environ.pop("WATCHKEEP_CONSOLE", None)
+        try:
+            if console_on:
+                os.environ["WATCHKEEP_CONSOLE"] = "1"
+            server = build_mcp("fixture")
+            tools = server.list_tools()
+            if asyncio.iscoroutine(tools):
+                tools = await tools
+            return {tool.name for tool in tools}
+        finally:
+            os.environ.pop("WATCHKEEP_CONSOLE", None)
+            if old is not None:
+                os.environ["WATCHKEEP_CONSOLE"] = old
+
+    async def test_term_tools_register_with_console_switch(self):
+        names = await self._tool_names(console_on=True)
+        self.assertIn("console_term_type", names)
+        self.assertIn("console_term_read", names)
+        self.assertIn("console_type", names)
+
+    async def test_term_tools_absent_without_console_switch(self):
+        names = await self._tool_names(console_on=False)
+        self.assertNotIn("console_term_type", names)
+        self.assertNotIn("console_term_read", names)
+        self.assertNotIn("console_type", names)
+
+    def test_term_text_tail_truncates_to_limit(self):
+        from watchkeep.mcp_server import _term_text_tail
+        text = "x" * 9000 + "TAIL"
+        tail, truncated = _term_text_tail(text)
+        self.assertTrue(truncated)
+        self.assertLessEqual(len(tail), 8000)
+        self.assertTrue(tail.endswith("TAIL"))
+        tail, truncated = _term_text_tail("short")
+        self.assertFalse(truncated)
+        self.assertEqual(tail, "short")
 
 
 if __name__ == "__main__":

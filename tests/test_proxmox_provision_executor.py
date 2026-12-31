@@ -345,6 +345,30 @@ class ConfigureTests(unittest.TestCase):
             execute(change, ex, self.journal)
         self.assertIsNone(state.get("root_password"))
 
+    def test_configure_startup_and_onboot_flow(self):
+        initial = {"name": "watchkeep-nas", "cores": 2}
+        ex, calls, state = self._executor(initial)
+        change = Change("autostart-nas", "proxmox:vm:120", "configure",
+                        "onboot: 1\nstartup: order=2,up=15,down=60\n")
+        result = execute(change, ex, self.journal)
+        self.assertEqual(result["status"], "applied_verified")
+        self.assertEqual(state.get("onboot"), "1")
+        self.assertEqual(state.get("startup"), "order=2,up=15,down=60")
+        self.assertTrue(ex.verify(change))
+        ex.restore(result["backup_id"])
+        self.assertNotIn("onboot", state)
+        self.assertNotIn("startup", state)
+
+    def test_configure_startup_rejects_hostile_value(self):
+        ex, calls, state = self._executor({"name": "watchkeep-nas"})
+        for diff in ("startup: order=1; rm -rf /\n",
+                     "startup: order=9999\n",
+                     "startup: \n"):
+            change = Change("x", "proxmox:vm:120", "configure", diff)
+            with self.assertRaises(ChangeError):
+                execute(change, ex, self.journal)
+            self.assertNotIn("startup", state)
+
     def test_configure_refuses_missing_guest(self):
         def transport(method, path, query=None, form=None):
             if path == "/api2/json/cluster/resources" and method == "GET":

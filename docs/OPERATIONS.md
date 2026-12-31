@@ -57,6 +57,26 @@ The dashboard binds loopback only unless `WATCHKEEP_DASHBOARD_TOKEN` is set.
 UNKNOWN sources lead every digest; a missing state store is reported as
 UNKNOWN, never as clean.
 
+## Host reboot behavior (autostart order)
+
+When the Proxmox host reboots or loses power, infrastructure guests must
+return on their own, firewall first. Desired state, declared per guest in
+the fleet manifest (`onboot`, `startup`):
+
+| Order | Guests | `startup` |
+|---|---|---|
+| 1 | pfSense (VM 100) | `order=1,up=45,down=90` (network before everything) |
+| 2 | Infrastructure VMs/CTs (SIEM, NAS, Tailscale, NVR, monitoring) | `order=2,up=15,down=60` |
+| 3 | Monitoring last | `order=3,up=5,down=30` |
+
+Templates never autostart. `onboot`/`startup` are host-boot directives:
+changing them does not start or stop a running guest, and they take
+effect at the next host boot. Verify any time with the
+`proxmox_guest_config` tool (`onboot`, `startup` keys) or
+`watchkeep fleet plan` against the manifest. Changes go through the
+executor as configure recipes; VM 100 additionally needs the operator's
+typed plan hash (protected class, every level).
+
 ## Fail-safe for autonomous operation
 
 An LLM may recommend and investigate. Its tool executor must be a separate process/account/network policy domain, capable only of preapproved reads. Future action tools need policy-enforced bounded verbs, an independent approval channel and rollback requirements; "agent instructed itself" is not authorization.

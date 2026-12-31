@@ -154,6 +154,10 @@ CONFIGURE_KEYS = {
     "ipconfig0": re.compile(r"^ip=\d{1,3}(\.\d{1,3}){3}/\d{1,2}(,gw=\d{1,3}(\.\d{1,3}){3})?$"),
     "ipconfig1": re.compile(r"^ip=\d{1,3}(\.\d{1,3}){3}/\d{1,2}(,gw=\d{1,3}(\.\d{1,3}){3})?$"),
     "onboot": re.compile(r"^[01]$"),
+    # Host-boot startup directive: order=<n>[,up=<s>][,down=<s>].
+    "startup": re.compile(
+        r"^((order=\d{1,3})(,up=\d{1,3})?(,down=\d{1,3})?"
+        r"|(up=\d{1,3})(,down=\d{1,3})?|(down=\d{1,3}))$"),
     "tags": re.compile(r"^[A-Za-z0-9,;=_-]{0,120}$"),
     "ciuser": re.compile(r"^[a-z_][a-z0-9_-]{0,31}$"),
     # PVE stores sshkeys url-encoded; the executor encodes on apply.

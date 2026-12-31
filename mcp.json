@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "watchkeep": {
+      "type": "stdio",
+      "command": "python",
+      "args": [
+        "${CURSOR_PLUGIN_ROOT}/scripts/mcp-launch.py"
+      ],
+      "env": {
+        "WATCHKEEP_MODE": "fixture",
+        "PYTHONUNBUFFERED": "1"
+      }
+    }
+  }
+}

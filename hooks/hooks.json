@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "_name": "watchkeep-lane-gate",
+        "_note": "Blocks direct qm/pct/pvesh mutations, terraform apply, Proxmox API writes, and direct write-surface imports from agent shell commands. Sanctioned paths remain open: MCP observation tools, read-only CLI, the executor entry point after plan approval, and the host shim lane. Set WATCHKEEP_ALLOW_DIRECT_MUTATION=1 only as a recorded operator break-glass.",
+        "command": "python hooks/gates/watchkeep_lane_gate.py",
+        "failClosed": true,
+        "timeout": 10,
+        "matcher": "\\bqm\\s|\\bpct\\s|\\bpvesh\\b|terraform\\s+apply|proxmox_write|ProxmoxWriter|ProxmoxProvisionExecutor|api2/json"
+      }
+    ]
+  }
+}

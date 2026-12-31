@@ -38,7 +38,7 @@ This base budget excludes NVR, local inference and research VMs. GPU inference o
 
 ## Agent planes
 
-- **Data plane:** Proxmox read-only token, Wazuh read-only API, passive pfSense syslog/metrics, NAS/backup stats; source-bound records with timestamp, freshness, redaction, limits.
+- **Data plane:** Proxmox read-only token, Wazuh read-only API, Tailscale control-plane API (counts only, ADR 0006), passive pfSense syslog/metrics, NAS/backup stats; source-bound records with timestamp, freshness, redaction, limits.
 - **Reasoning plane:** an MCP client (Cursor or another local agent) plans against the read surface; the deterministic harness and skills run without a model. A supervised local runtime and JÄGER distributed integration are roadmap work.
 - **Control plane:** the fleet manifest (`fleet.yaml`, gitignored) declares desired state; `watchkeep fleet plan` diffs it against live inventory and emits executor change files. The MCP write surface (readwrite mode, ADR 0005) covers direct CRUD under guards; the executor path adds backup, verification and rollback.
 - **Authorization plane:** observation uses a read-only broker. Mutations flow through `change_control` (policy check, verified backup, apply, verify, restore) or the guarded writer; the protected class needs an exact approved plan hash at every autonomy level. See [ADR 0002](adr/0002-agent-write-authority.md).

@@ -235,6 +235,26 @@ class ProxmoxParameterizedReadTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self._reader(transport).task_status(bad)
 
+    def test_version_resolves_node_instead_of_hardcoded_proxmox(self):
+        seen = []
+        def transport(path):
+            seen.append(path)
+            if path == NODE_PATH:
+                return {"data": [{"node": "custom-node", "status": "online"}]}
+            if path == "/api2/json/nodes/custom-node/version":
+                return {"data": {"version": "9.2", "release": "9.2", "repoid": "abc"}}
+            if path == "/api2/json/nodes/env-node/version":
+                return {"data": {"version": "9.2", "release": "9.2", "repoid": "abc"}}
+            raise AssertionError(f"Unexpected path {path}")
+        with patch.dict(os.environ, {}, clear=True):
+            result = self._reader(transport).version()
+        self.assertEqual(result["version"], "9.2")
+        self.assertEqual(seen, [NODE_PATH, "/api2/json/nodes/custom-node/version"])
+        seen.clear()
+        with patch.dict(os.environ, {"WATCHKEEP_PROXMOX_NODE": "env-node"}, clear=True):
+            self._reader(transport).version()
+        self.assertEqual(seen, ["/api2/json/nodes/env-node/version"])
+
     def test_storage_content_validates_and_projects(self):
         def transport(path):
             if path == NODE_PATH:

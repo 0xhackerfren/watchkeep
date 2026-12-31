@@ -38,6 +38,8 @@ ALLOWED_TOOLS = frozenset({
     "pfsense.dhcp_summary",
     "wazuh.agent_summary",
     "wazuh.fim_summary",
+    "tailscale.devices_summary",
+    "tailscale.subnet_routers",
     "nas.capacity",
     "backup.last_tested_restore",
     "fleet.reconcile_plan",

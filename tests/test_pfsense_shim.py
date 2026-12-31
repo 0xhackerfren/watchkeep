@@ -53,6 +53,26 @@ class PfSenseShimContractTests(unittest.TestCase):
         self.assertIn("WATCHKEEP:", rem_block)
         self.assertIn("pre-dhcp-", rem_block)
 
+    def test_vlan_and_interface_ops_exist_with_guard_invariants(self):
+        shim = SHIM_PATH.read_text(encoding="utf-8")
+        for op in ("vlan.add", "interface.add"):
+            self.assertIn(f'if ($op === "{op}")', shim)
+        vlan_start = shim.index('if ($op === "vlan.add")')
+        vlan_block = shim[vlan_start:shim.index('if ($op === "interface.add")', vlan_start)]
+        # Managed descriptions only, tag range checked, backed up first.
+        self.assertIn("WATCHKEEP:", vlan_block)
+        self.assertIn("4094", vlan_block)
+        self.assertIn("pre-vlan-", vlan_block)
+        self.assertIn("write_config", vlan_block)
+        iface_start = shim.index('if ($op === "interface.add")')
+        iface_block = shim[iface_start:shim.index('throw new Exception("op not in allowlist")', iface_start)]
+        self.assertIn("WATCHKEEP:", iface_block)
+        self.assertIn("pre-interface-", iface_block)
+        self.assertIn("write_config", iface_block)
+        self.assertIn("interface_configure", iface_block)
+        # Anti-lockout invariant: refusing when the admin SSH rule is gone.
+        self.assertIn("admin ssh from trusted home", iface_block)
+
     def test_rule_list_projection_includes_source(self):
         shim = SHIM_PATH.read_text(encoding="utf-8")
         start = shim.index('if ($op === "rule.list")')

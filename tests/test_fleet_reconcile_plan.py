@@ -148,6 +148,49 @@ class PlanToChangesTests(unittest.TestCase):
         self.assertEqual(recipe["cores"], "2")
         self.assertEqual(recipe["memory_mb"], "3072")
 
+    def _manifest_with_autostart(self):
+        text = MANIFEST.replace(
+            '    ipconfig0: "ip=192.168.10.120/24,gw=192.168.10.1"\n',
+            '    ipconfig0: "ip=192.168.10.120/24,gw=192.168.10.1"\n'
+            '    onboot: "1"\n'
+            '    startup: order=2,up=15,down=60\n')
+        self.path.write_text(text, encoding="utf-8")
+        return load_manifest(self.path)
+
+    def test_autostart_drift_emits_configure(self):
+        manifest = self._manifest_with_autostart()
+        live = LIVE + [{"vmid": 120, "name": "nas", "status": "running",
+                        "cpus": 2, "maxmem": 3072 * 1024 * 1024,
+                        "onboot": 0, "startup": "order=9"}]
+        plan = reconcile_plan(manifest, live)
+        result = plan_to_changes(plan, manifest)
+        conf = [c for c in result["changes"]
+                if c["target"] == "proxmox:vm:120" and c["action"] == "configure"]
+        self.assertEqual(len(conf), 1)
+        recipe = parse_configure_recipe(conf[0]["diff"])
+        self.assertEqual(recipe["onboot"], "1")
+        self.assertEqual(recipe["startup"], "order=2,up=15,down=60")
+
+    def test_autostart_matching_emits_no_configure(self):
+        manifest = self._manifest_with_autostart()
+        live = LIVE + [{"vmid": 120, "name": "nas", "status": "running",
+                        "cpus": 2, "maxmem": 3072 * 1024 * 1024,
+                        "onboot": 1, "startup": "order=2,up=15,down=60"}]
+        plan = reconcile_plan(manifest, live)
+        result = plan_to_changes(plan, manifest)
+        conf = [c for c in result["changes"]
+                if c["target"] == "proxmox:vm:120" and c["action"] == "configure"]
+        self.assertEqual(conf, [])
+
+    def test_invalid_startup_value_rejected_at_load(self):
+        text = MANIFEST.replace(
+            '    ipconfig0: "ip=192.168.10.120/24,gw=192.168.10.1"\n',
+            '    ipconfig0: "ip=192.168.10.120/24,gw=192.168.10.1"\n'
+            '    startup: order=1; rm -rf /\n')
+        self.path.write_text(text, encoding="utf-8")
+        with self.assertRaises(ValueError):
+            load_manifest(self.path)
+
     def test_every_change_carries_a_plan_hash(self):
         for change in self.changes:
             expected = Change(change["change_id"], change["target"],

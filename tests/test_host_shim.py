@@ -315,9 +315,134 @@ class ShimSurfaceTests(unittest.TestCase):
             "vm.detach-disk", "vm.snapshot", "vm.migrate", "vm.backup",
             "vm.guest-exec", "storage.delete-content", "node.service",
             "ct.create", "ct.destroy", "ct.start", "ct.stop", "ct.set",
-            "ct.resize-disk", "ct.set-dev0", "pool.add-guest", "pool.create",
+            "ct.resize-disk", "ct.set-dev0", "ct.guest-exec",
+            "pool.add-guest", "pool.create",
         }
         self.assertEqual(set(shim.REGISTRY), expected)
+
+    def test_ct_guest_exec_status_builds_fixed_pct_exec_argv(self):
+        code, result, calls = self._run({
+            "op": "ct.guest-exec",
+            "params": {"vmid": "130", "recipe": "tailscale-status"}})
+        self.assertEqual(code, 0)
+        self.assertTrue(result["ok"])
+        argv = calls[-1]
+        self.assertEqual(argv[:5], [shim.PCT, "exec", "130", "--", "/bin/bash"])
+        self.assertEqual(argv[5], "-lc")
+        self.assertIn("NO_TAILSCALE_CLI", argv[6])
+        self.assertIn("BackendState", argv[6])
+        self.assertNotIn("advertise-routes", argv[6])
+
+    def test_ct_guest_exec_setup_embeds_validated_routes_only(self):
+        code, _result, calls = self._run({
+            "op": "ct.guest-exec",
+            "params": {"vmid": "130", "recipe": "tailscale-setup",
+                       "routes": "192.168.10.0/24"}})
+        self.assertEqual(code, 0)
+        script = calls[-1][6]
+        self.assertIn("--advertise-routes=192.168.10.0/24", script)
+        self.assertIn("/root/.watchkeep-tailscale-authkey", script)
+        self.assertNotIn("--authkey=", script)
+
+    def test_ct_guest_exec_rejects_shell_metachars_in_routes(self):
+        code, _result, calls = self._run({
+            "op": "ct.guest-exec",
+            "params": {"vmid": "130", "recipe": "tailscale-setup",
+                       "routes": "192.168.10.0/24; rm -rf /"}})
+        self.assertEqual(code, 2)
+        self.assertEqual(calls, [])
+
+    def test_ct_guest_exec_recipe_and_param_rules(self):
+        bad_params = [
+            {"vmid": "130", "recipe": "rm-rf"},
+            {"vmid": "130", "recipe": "tailscale-setup"},
+            {"vmid": "130", "recipe": "tailscale-status",
+             "routes": "192.168.10.0/24"},
+            {"vmid": "130", "recipe": "tailscale-status", "args": "id"},
+            {"vmid": "100", "recipe": "tailscale-status"},
+        ]
+        for params in bad_params:
+            code, _result, calls = self._run(
+                {"op": "ct.guest-exec", "params": params})
+            self.assertEqual(code, 2, params)
+            self.assertEqual(calls, [], params)
+
+    def test_ct_set_net1_second_nic_with_tag_and_static_ip(self):
+        code, _result, calls = self._run({
+            "op": "ct.set",
+            "params": {"vmid": "130", "entries": {
+                "net1": "name=eth1,bridge=vmbr0,tag=60,"
+                        "ip=192.168.60.2/24,gw=192.168.60.1"}}})
+        self.assertEqual(code, 0)
+        self.assertEqual(calls[-1], [
+            shim.PCT, "set", "130", "--net1",
+            "name=eth1,bridge=vmbr0,tag=60,ip=192.168.60.2/24,gw=192.168.60.1"])
+
+    def test_ct_set_net1_rejects_shell_metachars(self):
+        code, _result, calls = self._run({
+            "op": "ct.set",
+            "params": {"vmid": "130", "entries": {
+                "net1": "name=eth1,bridge=vmbr0; rm -rf /"}}})
+        self.assertEqual(code, 2)
+        self.assertEqual(calls, [])
+
+    def test_vm_and_ct_set_accept_startup_reject_hostile(self):
+        code, _result, calls = self._run({
+            "op": "vm.set",
+            "params": {"vmid": "120", "entries": {
+                "onboot": "1", "startup": "order=2,up=15,down=60"}}})
+        self.assertEqual(code, 0)
+        self.assertIn("--startup", calls[-1])
+        self.assertIn("order=2,up=15,down=60", calls[-1])
+        code, _result, calls = self._run({
+            "op": "ct.set",
+            "params": {"vmid": "130", "entries": {
+                "startup": "order=2,up=10,down=30"}}})
+        self.assertEqual(code, 0)
+        self.assertIn("--startup", calls[-1])
+        before = len(calls)
+        code, _result, calls = self._run({
+            "op": "vm.set",
+            "params": {"vmid": "120", "entries": {
+                "startup": "order=1; rm -rf /"}}})
+        self.assertEqual(code, 2)
+        self.assertEqual(len(calls), before)
+
+    def test_vm_guest_exec_rejects_args_traversal_and_extras(self):
+        original = shim.RECIPE_DIR
+        shim.RECIPE_DIR = str(self._tmp.name)
+        try:
+            Path(self._tmp.name, "nas_bootstrap.sh").write_text("#!/bin/bash\n", encoding="utf-8")
+            bad_params = [
+                {"vmid": "120", "recipe": "nas_bootstrap", "args": "; rm -rf /"},
+                {"vmid": "120", "recipe": "nas_bootstrap", "args": "x"},
+                {"vmid": "120", "recipe": "../evil"},
+                {"vmid": "120", "recipe": "nas_bootstrap", "extra": "x"},
+            ]
+            for params in bad_params:
+                before = len(self.calls)
+                code, _result, calls = self._run(
+                    {"op": "vm.guest-exec", "params": params})
+                self.assertEqual(code, 2, params)
+                self.assertEqual(len(calls), before, params)
+        finally:
+            shim.RECIPE_DIR = original
+
+    def test_vm_guest_exec_clean_call_builds_fixed_argv(self):
+        original = shim.RECIPE_DIR
+        shim.RECIPE_DIR = str(self._tmp.name)
+        try:
+            Path(self._tmp.name, "nas_bootstrap.sh").write_text("#!/bin/bash\n", encoding="utf-8")
+            code, result, calls = self._run({
+                "op": "vm.guest-exec",
+                "params": {"vmid": "120", "recipe": "nas_bootstrap"}})
+        finally:
+            shim.RECIPE_DIR = original
+        self.assertEqual(code, 0)
+        self.assertTrue(result["ok"])
+        self.assertEqual(calls[-1], [
+            shim.QM, "guest", "exec", "120", "--", "/bin/bash", "-lc",
+            "/usr/local/share/watchkeep-recipes/nas_bootstrap.sh"])
 
     def test_empty_input_returns_error_fast(self):
         original_reader = shim.read_input_with_deadline

@@ -311,6 +311,156 @@ try {
         exit(0);
     }
 
+    if ($op === "vlan.add") {
+        $need = array("parent", "tag", "descr");
+        foreach ($need as $k) {
+            if (!isset($params[$k]) || !is_string($params[$k]) || strlen($params[$k]) > 96) {
+                throw new Exception("missing or invalid parameter: " . $k);
+            }
+        }
+        if (strpos($params["descr"], "WATCHKEEP:") !== 0) {
+            throw new Exception("descr must start with WATCHKEEP:");
+        }
+        if (!preg_match('/^[a-z][a-z0-9]{0,15}$/', $params["parent"])) {
+            throw new Exception("invalid parent interface");
+        }
+        if (!preg_match('/^\d{1,4}$/', $params["tag"])) {
+            throw new Exception("invalid vlan tag");
+        }
+        $tag = intval($params["tag"]);
+        if ($tag < 1 || $tag > 4094) {
+            throw new Exception("vlan tag out of range 1..4094");
+        }
+        // Parent must be an assigned physical interface (no dot = not a VLAN).
+        $parent_ok = false;
+        foreach ($config["interfaces"] as $existing_if) {
+            $device = isset($existing_if["if"]) ? (string)$existing_if["if"] : "";
+            if ($device === $params["parent"] && strpos($device, ".") === false) {
+                $parent_ok = true;
+                break;
+            }
+        }
+        if (!$parent_ok) {
+            throw new Exception("parent is not an assigned physical interface");
+        }
+        $existing_vlans = isset($config["vlans"]["vlan"]) && is_array($config["vlans"]["vlan"])
+            ? $config["vlans"]["vlan"] : array();
+        foreach ($existing_vlans as $existing_vlan) {
+            if ((string)$existing_vlan["if"] === $params["parent"]
+                && intval($existing_vlan["tag"]) === $tag) {
+                throw new Exception("vlan already exists on parent");
+            }
+        }
+        // Anti-lockout invariant: the admin-SSH rule must survive every change.
+        $admin_ok = false;
+        foreach ($config["filter"]["rule"] as $r) {
+            if ((string)$r["descr"] === "WATCHKEEP: admin ssh from trusted home") { $admin_ok = true; break; }
+        }
+        if (!$admin_ok) { throw new Exception("admin-ssh rule missing; refusing to mutate"); }
+        require_once "/etc/inc/interfaces.inc";
+        if (!function_exists("interface_configure")) {
+            throw new Exception("interface_configure unavailable");
+        }
+        if (!is_dir($BACKUP_DIR)) { mkdir($BACKUP_DIR, 0700, true); }
+        copy("/conf/config.xml", $BACKUP_DIR . "/pre-vlan-" . time() . ".xml");
+        $vlanif = $params["parent"] . "." . $tag;
+        $config["vlans"]["vlan"][] = array(
+            "if" => $params["parent"],
+            "tag" => (string)$tag,
+            "pcp" => "",
+            "descr" => $params["descr"],
+            "vlanif" => $vlanif,
+        );
+        write_config("WATCHKEEP shim: vlan add " . $params["descr"]);
+        interface_configure();
+        journal(array("event" => "shim_op", "op" => "vlan.add", "descr_sha256" => hash("sha256", $params["descr"])));
+        out(array("ok" => true, "added" => $params["descr"], "vlanif" => $vlanif));
+        exit(0);
+    }
+
+    if ($op === "interface.add") {
+        $need = array("vlanif", "descr", "ipaddr", "subnet");
+        foreach ($need as $k) {
+            if (!isset($params[$k]) || !is_string($params[$k]) || strlen($params[$k]) > 96) {
+                throw new Exception("missing or invalid parameter: " . $k);
+            }
+        }
+        if (strpos($params["descr"], "WATCHKEEP:") !== 0) {
+            throw new Exception("descr must start with WATCHKEEP:");
+        }
+        if (!preg_match('/^[a-z][a-z0-9]*\.\d{1,4}$/', $params["vlanif"])) {
+            throw new Exception("invalid vlanif");
+        }
+        if (!preg_match('#^\d{1,3}(\.\d{1,3}){3}$#', $params["ipaddr"])) {
+            throw new Exception("invalid ipaddr");
+        }
+        if (!preg_match('/^\d{1,2}$/', $params["subnet"])) {
+            throw new Exception("invalid subnet prefix");
+        }
+        $prefix = intval($params["subnet"]);
+        if ($prefix < 8 || $prefix > 30) {
+            throw new Exception("subnet prefix out of range 8..30");
+        }
+        $vlan_known = false;
+        $existing_vlans = isset($config["vlans"]["vlan"]) && is_array($config["vlans"]["vlan"])
+            ? $config["vlans"]["vlan"] : array();
+        foreach ($existing_vlans as $existing_vlan) {
+            if ((string)$existing_vlan["vlanif"] === $params["vlanif"]) {
+                $vlan_known = true;
+                break;
+            }
+        }
+        if (!$vlan_known) {
+            throw new Exception("vlanif is not a configured VLAN");
+        }
+        foreach ($config["interfaces"] as $existing_if) {
+            if (isset($existing_if["if"]) && (string)$existing_if["if"] === $params["vlanif"]) {
+                throw new Exception("vlanif is already assigned to an interface");
+            }
+        }
+        // First free logical slot (opt1, opt2, ...).
+        $opt = null;
+        for ($i = 1; $i <= 99; $i++) {
+            $candidate = "opt" . $i;
+            if (empty($config["interfaces"][$candidate]["if"])) {
+                $opt = $candidate;
+                break;
+            }
+        }
+        if ($opt === null) {
+            throw new Exception("no free interface slot");
+        }
+        // Anti-lockout invariant: the admin-SSH rule must survive every change.
+        $admin_ok = false;
+        foreach ($config["filter"]["rule"] as $r) {
+            if ((string)$r["descr"] === "WATCHKEEP: admin ssh from trusted home") { $admin_ok = true; break; }
+        }
+        if (!$admin_ok) { throw new Exception("admin-ssh rule missing; refusing to mutate"); }
+        require_once "/etc/inc/interfaces.inc";
+        if (!function_exists("interface_configure")) {
+            throw new Exception("interface_configure unavailable");
+        }
+        if (!is_dir($BACKUP_DIR)) { mkdir($BACKUP_DIR, 0700, true); }
+        copy("/conf/config.xml", $BACKUP_DIR . "/pre-interface-" . time() . ".xml");
+        $config["interfaces"][$opt] = array(
+            "enable" => "",
+            "if" => $params["vlanif"],
+            "descr" => $params["descr"],
+            "spoofmac" => "",
+            "ipaddr" => $params["ipaddr"],
+            "subnet" => (string)$prefix,
+            "ipaddrv6" => "",
+            "subnetv6" => "",
+            "gatewayv6" => "",
+        );
+        write_config("WATCHKEEP shim: interface add " . $params["descr"]);
+        interface_configure();
+        filter_configure();
+        journal(array("event" => "shim_op", "op" => "interface.add", "descr_sha256" => hash("sha256", $params["descr"])));
+        out(array("ok" => true, "added" => $params["descr"], "interface" => $opt));
+        exit(0);
+    }
+
     throw new Exception("op not in allowlist");
 } catch (Exception $exc) {
     journal(array("event" => "shim_refused", "op" => $op, "error" => get_class($exc)));

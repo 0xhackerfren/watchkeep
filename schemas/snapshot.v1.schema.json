@@ -72,7 +72,8 @@
               "proxmox.storage_summary",
               "wazuh.agent_summary",
               "nas.capacity",
-              "backup.last_tested_restore"
+              "backup.last_tested_restore",
+              "tailscale.devices_summary"
             ]
           },
           "collected_at": {

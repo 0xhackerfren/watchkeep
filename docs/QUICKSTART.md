@@ -27,14 +27,39 @@ watchkeep doctor --live  # also test each configured source connection
 Prefer containers? `docker compose --profile demo run --rm watchkeep` runs the
 same fixture demo with zero configuration.
 
-## 2. Bootstrap identities on the PVE host
+## 2. One-time host setup (identities, shim, agent access, Tailscale CT)
 
-On the Proxmox host shell, paste:
+On the Proxmox host shell, from a checkout of this repository, run once:
+
+```bash
+deploy/pve/watchkeep_setup.sh <backup-storage-name> [node-name]
+# example:
+deploy/pve/watchkeep_setup.sh watchkeep-backup proxmox
+```
+
+This wraps the phase scripts below in order (each is idempotent and can
+also be run standalone):
+
+1. `deploy/pve/bootstrap_identities.sh`: service users, observer and
+   provisioning roles, pool, scoped tokens.
+2. `deploy/host/watchkeep_shim_install.sh`: the host shim dispatcher and
+   its forced-command SSH key.
+3. `deploy/host/agent_access_bootstrap.sh`: the agent API token for the
+   readwrite MCP surface.
+4. Tailscale CT phase: ensures the subnet-router container has
+   `/dev/net/tun` passthrough and `nesting,keyctl` features, then (only
+   if you enter routes) pushes your auth key file into the guest and runs
+   the shim `tailscale-setup` recipe. Pressing Enter at the prompts skips
+   enrollment; monitoring then reports UNKNOWN until keys are provisioned.
+
+After this one run, the agent operates through the shim, executor, and
+MCP surfaces without further host shells. The only remaining operator
+actions are secret entry (API token into `secrets/observer.env`, guest
+auth key at the prompt) and approval of advertised routes in the
+Tailscale admin console. Manual phase script:
 
 ```bash
 deploy/pve/bootstrap_identities.sh <backup-storage-name> [node-name]
-# example:
-deploy/pve/bootstrap_identities.sh watchkeep-backup proxmox
 ```
 
 The backup storage must already exist as network storage (Datacenter ->

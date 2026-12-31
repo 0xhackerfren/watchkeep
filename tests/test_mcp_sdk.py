@@ -23,7 +23,7 @@ class SnapshotTests(unittest.TestCase):
         self.assertTrue(snap["simulation"])
         self.assertEqual(snap["assessment"], "not_assessed")
         self.assertTrue(snap["read_only"])
-        self.assertEqual(len(snap["evidence"]), 11)
+        self.assertEqual(len(snap["evidence"]), 12)
         self.assertTrue(all(x["evidence_class"] == "simulation" for x in snap["evidence"]))
 
     def test_live_without_env_fails_unknown_not_fake_healthy(self):
@@ -33,10 +33,11 @@ class SnapshotTests(unittest.TestCase):
             "WATCHKEEP_PFSENSE_LOG_PATH": "",
             "WATCHKEEP_PFSENSE_ENDPOINT": "",
             "WATCHKEEP_PFSENSE_API_KEY": "",
+            "WATCHKEEP_TAILSCALE_API_TOKEN": "",
         }):
             snap = capture(make_broker("live"), "live")
         self.assertFalse(snap["simulation"])
-        self.assertEqual(snap["unknown_sources"], 11)
+        self.assertEqual(snap["unknown_sources"], 12)
         self.assertEqual(snap["assessment"], "incomplete")
         self.assertTrue(all(x["status"] == "unknown" for x in snap["evidence"]))
 

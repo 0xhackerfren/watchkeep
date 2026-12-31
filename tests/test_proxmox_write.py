@@ -145,6 +145,16 @@ class WriteSurfaceTests(unittest.TestCase):
         result = ex.vm_set(120, {"onboot": "1", "cores": "2"})
         self.assertTrue(result["ok"])
 
+    def test_vm_and_ct_set_accept_startup_reject_hostile(self):
+        ex, calls = make_writer(existing=self.existing)
+        result = ex.vm_set(120, {"startup": "order=2,up=15,down=60"})
+        self.assertTrue(result["ok"])
+        with self.assertRaises(ValueError):
+            ex.vm_set(120, {"startup": "order=1; rm -rf /"})
+        ex2, _calls2 = make_writer(existing=[{"vmid": 131, "name": "uptime-kuma"}])
+        result2 = ex2.ct_set(131, {"onboot": "1", "startup": "order=3,up=5,down=30"})
+        self.assertTrue(result2["ok"])
+
     def test_pool_create_puts_pool(self):
         ex, calls = make_writer(existing=self.existing)
         result = ex.pool_create("example-pool")

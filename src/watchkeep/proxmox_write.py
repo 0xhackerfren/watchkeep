@@ -613,8 +613,13 @@ class ProxmoxWriter:
         return {"pool": pool, "vmid": value, "action": "pool_remove", "ok": True}
 
 
+# PVE host-boot startup directive: order=<n>[,up=<s>][,down=<s>].
+STARTUP_RE = re.compile(
+    r"^((order=\d{1,3})(,up=\d{1,3})?(,down=\d{1,3})?"
+    r"|(up=\d{1,3})(,down=\d{1,3})?|(down=\d{1,3}))$")
+
 QEMU_CONFIG_KEYS = {
-    "cores": NUM_RE, "memory": NUM_RE, "onboot": FLAG_RE,
+    "cores": NUM_RE, "memory": NUM_RE, "onboot": FLAG_RE, "startup": STARTUP_RE,
     "tags": TAGS_RE, "boot": BOOT_RE,
     "description": DESCRIPTION_RE, "ide2": CLOUDINIT_RE,
     "scsi0": DISK_REF_RE, "scsi1": BY_ID_DISK_RE,
@@ -630,7 +635,7 @@ for _slot in range(1, 8):
 del _slot
 
 LXC_CONFIG_KEYS = {
-    "cores": NUM_RE, "memory": NUM_RE, "onboot": FLAG_RE,
+    "cores": NUM_RE, "memory": NUM_RE, "onboot": FLAG_RE, "startup": STARTUP_RE,
     "tags": TAGS_RE, "hostname": NAME_RE,
     "net0": re.compile(r"^name=eth[0-3],bridge=vmbr\d(,ip=dhcp)?$"),
     "description": DESCRIPTION_RE,

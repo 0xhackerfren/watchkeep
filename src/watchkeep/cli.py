@@ -340,6 +340,8 @@ def main(argv: list[str] | None = None) -> int:
                 "wazuh_endpoint": bool(os.environ.get("WATCHKEEP_WAZUH_ENDPOINT")),
                 "wazuh_jwt": bool(os.environ.get("WATCHKEEP_WAZUH_JWT")),
                 "wazuh_ca_file": bool(os.environ.get("WATCHKEEP_WAZUH_CA_FILE")),
+                "tailscale_api_token": bool(os.environ.get("WATCHKEEP_TAILSCALE_API_TOKEN")),
+                "tailscale_endpoint": bool(os.environ.get("WATCHKEEP_TAILSCALE_ENDPOINT")),
                 "fleet_manifest": manifest_present,
                 "fleet_manifest_valid": manifest_valid,
                 "fleet_manifest_path": manifest_path,

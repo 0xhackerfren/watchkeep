@@ -27,11 +27,14 @@ SUPPORTED_VERSIONS = (1, 2)
 KINDS = ("qemu", "lxc")
 GUEST_REQUIRED_KEYS = ("vmid", "kind", "name", "cores", "memory_mb")
 GUEST_OPTIONAL_KEYS = ("disk_gb", "rootfs", "ipconfig0", "ipconfig1", "tags",
-                       "onboot", "ostemplate", "services", "note", "managed",
-                       "passthrough_disks", "data_disks", "template_id",
-                       "vlan", "os_type")
+                       "onboot", "startup", "ostemplate", "services", "note",
+                       "managed", "passthrough_disks", "data_disks",
+                       "template_id", "vlan", "os_type")
 DEFAULTS_KEYS = ("bridge", "storage", "pool", "vlan", "os_type",
-                 "ssh_public_key", "onboot")
+                 "ssh_public_key", "onboot", "startup")
+_STARTUP_RE = re.compile(
+    r"^((order=\d{1,3})(,up=\d{1,3})?(,down=\d{1,3})?"
+    r"|(up=\d{1,3})(,down=\d{1,3})?|(down=\d{1,3}))$")
 
 _VMID_RE = re.compile(r"^\d{2,9}$")
 _IPCONFIG_RE = re.compile(
@@ -102,6 +105,11 @@ def load_manifest(path: str | Path) -> dict[str, Any]:
         for key in ("ipconfig0", "ipconfig1"):
             if key in guest and not _IPCONFIG_RE.match(str(guest[key])):
                 raise ValueError(f"guest {vmid}: {key} must look like ip=a.b.c.d/nn,gw=e.f.g.h")
+        if "onboot" in guest and str(guest["onboot"]) not in ("0", "1"):
+            raise ValueError(f"guest {vmid}: onboot must be 0 or 1")
+        if "startup" in guest and not _STARTUP_RE.match(str(guest["startup"])):
+            raise ValueError(
+                f"guest {vmid}: startup must look like order=<n>,up=<s>,down=<s>")
         if "data_disks" in guest:
             disks = guest["data_disks"]
             if not isinstance(disks, list):
@@ -198,6 +206,16 @@ def reconcile_plan(manifest: dict[str, Any],
         if memory is not None and guest.get("memory_mb") \
                 and int(memory) != int(guest["memory_mb"]) * 1024 * 1024:
             drift["memory_mb"] = guest["memory_mb"]
+        # Host-reboot autostart drift, when the live row carries the fields
+        # (guest config reads do; cluster inventory rows may not).
+        want_onboot = _default_or(guest, defaults, "onboot")
+        if want_onboot is not None and live.get("onboot") is not None \
+                and str(live["onboot"]) != str(want_onboot):
+            drift["onboot"] = str(want_onboot)
+        want_startup = _default_or(guest, defaults, "startup")
+        if want_startup is not None and live.get("startup") is not None \
+                and str(live["startup"]) != str(want_startup):
+            drift["startup"] = str(want_startup)
         if drift:
             plan["configure"].append({"vmid": vmid, "name": guest["name"],
                                       "entries": drift})

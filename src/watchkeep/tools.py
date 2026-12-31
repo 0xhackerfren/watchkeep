@@ -71,6 +71,10 @@ OBSERVATION_TOOLS: tuple[ToolSpec, ...] = (
              "Read the PVE build identity (version, release, repoid); no mutation."),
     ToolSpec("watchkeep_fleet_plan", "fleet.reconcile_plan",
              "Diff the fleet manifest against live guest inventory; returns the reconcile plan and executor change previews. Plans only, never mutates."),
+    ToolSpec("tailscale_device_summary", "tailscale.devices_summary",
+             "Read-only: Tailscale tailnet device counts (connected, authorized, ephemeral, expired keys, subnet routers) via fixed GET; names, addresses, keys and route CIDRs are dropped."),
+    ToolSpec("tailscale_subnet_router_summary", "tailscale.subnet_routers",
+             "Read-only: Tailscale subnet-router route counts and fully-enabled flags via fixed GET; route CIDRs, names and addresses are dropped."),
     ToolSpec("watchkeep_history", "watchkeep.history",
              "Read recent incidents and findings recorded by the watcher state store (WATCHKEEP_STATE_PATH); UNKNOWN when no store is configured. No mutation."),
 )

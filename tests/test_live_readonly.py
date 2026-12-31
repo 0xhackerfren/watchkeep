@@ -178,7 +178,7 @@ class WatcherTests(unittest.TestCase):
                 self.assertFalse(path.stat().st_mode & 0o077)
             snap = json.loads(path.read_text().splitlines()[0])
             self.assertTrue(snap["simulation"])
-            self.assertEqual(len(snap["evidence"]), 11)
+            self.assertEqual(len(snap["evidence"]), 12)
 
     def test_symlink_and_rate_limit(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -1,0 +1,16 @@
+---
+description: How to write or change a WATCHKEEP read-only service adapter, its broker wiring and its MCP tools.
+globs: src/watchkeep/*_readonly.py,src/watchkeep/pfsense_passive.py,src/watchkeep/local_observers.py,src/watchkeep/tools.py,src/watchkeep/broker.py
+alwaysApply: false
+---
+
+# Writing WATCHKEEP adapters
+
+- Use fixed endpoints or paths only, listed as module constants. Never take a URL, path, or query from a model or from telemetry.
+- Verify TLS with `tls_context(ca_file)` from `proxmox_readonly`. Never disable verification and never follow redirects (`_NoRedirect`).
+- Cap response sizes, and reject oversized bodies rather than truncating them silently.
+- Project fields explicitly. Drop anything not on an allowlist, and never return raw bodies, raw logs, addresses, or identifiers that are not needed.
+- Fail closed: on any error, raise, and let the broker report UNKNOWN. Never default a missing value to healthy.
+- Sanitize error messages. Report the exception class and a hint, never the exception text.
+- Add the tool to `tools.py` (`ToolSpec`) and to `broker.ALLOWED_TOOLS`. The MCP server and harness then pick it up. Do not hand-edit `mcp_server.py` for a plain observation tool.
+- Add offline tests covering: fixed paths, field projection, redaction, oversize, malformed input, and UNKNOWN on failure. Use injected transports, not network calls.

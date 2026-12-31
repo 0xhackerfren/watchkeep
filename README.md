@@ -31,7 +31,7 @@ reversible.**
 ```mermaid
 flowchart LR
   Client["MCP client (Cursor / CLI)"] --> MCP["watchkeep-mcp"]
-  MCP -->|"32 read tools"| Broker["Read-only broker"]
+  MCP -->|"34 read tools"| Broker["Read-only broker"]
   Broker --> PVE["Proxmox VE API"]
   MCP -->|"readwrite mode"| Writer["ProxmoxWriter (guards + journal)"]
   Writer --> PVE
@@ -51,11 +51,11 @@ the executor process, gated by the autonomy ladder in
 
 | Surface | What it does |
 |---|---|
-| Observation (32 tools) | Nodes, VMs, CTs, storage, tasks, disks, network, services, cluster, pools, SDN, HA, firewall options, guest configs and interfaces; pfSense interface/gateway/filterlog summaries, firewall rules, NAT and DHCP lease counts; Wazuh agent connectivity and FIM counts; NAS capacity; backup evidence; watcher incident history |
+| Observation (34 tools) | Nodes, VMs, CTs, storage, tasks, disks, network, services, cluster, pools, SDN, HA, firewall options, guest configs and interfaces; pfSense interface/gateway/filterlog summaries, firewall rules, NAT and DHCP lease counts; Wazuh agent connectivity and FIM counts; Tailscale device and subnet-router counts; NAS capacity; backup evidence; watcher incident history |
 | Write (readwrite mode) | VM/CT create, start, stop, reboot, destroy, set, disk resize and attach, snapshot, rollback, migrate, vzdump backup; pools; storage content deletion; node service control |
 | Executor recipes | Creation and configuration changes with config-prestate backup, post-change verification and automatic rollback |
 | Fleet manifest | YAML desired state, drift detection (cores, memory, power state), reconcile plans, executor change files |
-| Harness skills | Deterministic, budgeted, journaled skills (`status`, `backup_assurance`, `fleet_reconcile`) with proposals that never self-execute |
+| Harness skills | Deterministic, budgeted, journaled skills (`status`, `backup_assurance`, `fleet_reconcile`, `remote_access`) with proposals that never self-execute |
 | 24/7 watch loop | Periodic snapshots with optional triage, SQLite incident state with dedup (`watchkeep watch --state <path> --notify`), webhook/ntfy notifications, `watchkeep history` and the `watchkeep_history` MCP tool |
 | Dashboard, init, digest | Authenticated loopback status dashboard (`watchkeep dashboard`), first-run secrets wizard (`watchkeep init`, values never printed), Markdown digest reports (`watchkeep digest`) |
 
@@ -95,6 +95,15 @@ docker compose --profile demo run --rm watchkeep
    [docs/QUICKSTART.md](docs/QUICKSTART.md) for the full path.
 
 ## MCP client setup
+
+As a Cursor plugin (recommended): import this repository as a team
+marketplace and install the `watchkeep` plugin. It bundles the MCP
+server, the operate skill, safety/adapter rules, status/triage/doctor
+commands, observer/planner agents, and a shell hook that blocks direct
+infrastructure mutation bypasses. Full flow (marketplace import and
+local fallback): [docs/PLUGIN.md](docs/PLUGIN.md).
+
+Without the plugin, wire the MCP server directly:
 
 ```powershell
 python scripts/install_cursor_mcp.py   # writes the local, gitignored .cursor/mcp.json

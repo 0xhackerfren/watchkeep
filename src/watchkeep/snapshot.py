@@ -19,6 +19,7 @@ SNAPSHOT_TOOLS = (
     "pfsense.filterlog_summary",
     "pfsense.interface_summary",
     "pfsense.gateway_summary",
+    "tailscale.devices_summary",
 )
 
 

@@ -26,6 +26,7 @@ Repository = "https://github.com/0xhackerfren/watchkeep"
 
 [project.optional-dependencies]
 mcp = ["mcp>=2,<3"]
+test = ["PyYAML>=6", "Pillow>=11", "cryptography>=44"]
 console = ["cryptography>=42", "websockets>=12", "Pillow>=10"]
 
 [project.scripts]

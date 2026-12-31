@@ -19,6 +19,7 @@ from .fixtures import demo_broker
 from .proxmox_readonly import ProxmoxReader
 from .pfsense_readonly import PfSenseReader
 from .wazuh_readonly import WazuhReader
+from .tailscale_readonly import TailscaleReader
 from .local_observers import nas_capacity, backup_last_tested_restore
 from .pfsense_passive import from_env as passive_filterlog
 from .snapshot import capture
@@ -80,6 +81,16 @@ def _load_operator_secrets(secrets_dir: Path | None = None) -> None:
             print(f"secrets/{name} refused: {exc}", file=sys.stderr)
 
 
+TERM_TEXT_LIMIT = 8000
+
+
+def _term_text_tail(text: str, limit: int = TERM_TEXT_LIMIT) -> tuple[str, bool]:
+    """Return the last `limit` characters of terminal text and whether cut."""
+    if len(text) <= limit:
+        return text, False
+    return text[-limit:], True
+
+
 def make_broker(mode: str | None = None) -> ReadOnlyBroker:
     chosen = mode if mode is not None else os.environ.get("WATCHKEEP_MODE", "fixture")
     if chosen == "fixture":
@@ -112,6 +123,8 @@ def make_broker(mode: str | None = None) -> ReadOnlyBroker:
             args["storage"], args["content"]),
         "wazuh.agent_summary": lambda: WazuhReader.from_env().agent_summary(),
         "wazuh.fim_summary": lambda: WazuhReader.from_env().fim_summary(),
+        "tailscale.devices_summary": lambda: TailscaleReader.from_env().device_summary(),
+        "tailscale.subnet_routers": lambda: TailscaleReader.from_env().subnet_router_summary(),
         "nas.capacity": nas_capacity,
         "backup.last_tested_restore": backup_last_tested_restore,
         "pfsense.filterlog_summary": passive_filterlog,
@@ -381,7 +394,7 @@ def build_mcp(mode: str | None = None):
     # sets WATCHKEEP_CONSOLE=1 in the MCP config. Protected VMIDs need the operator's
     # WATCHKEEP_CONSOLE_SETUP_VMIDS for a setup window (see pve_console.check_guard).
     if os.environ.get("WATCHKEEP_CONSOLE") == "1":
-        from .pve_console import ConsoleError, run_actions
+        from .pve_console import ConsoleError, run_actions, run_term_actions
 
         def _console(vmid: int, actions: list, settle_seconds: float) -> dict:
             journal = os.environ.get("WATCHKEEP_JOURNAL", "")
@@ -411,6 +424,37 @@ def build_mcp(mode: str | None = None):
         def console_screenshot(vmid: int) -> dict:
             """Capture a VM console screenshot without sending any input."""
             return _console(vmid, [], 0.5)
+
+        # LXC guests have no VNC console; they use the termproxy terminal.
+        # Same guard and journaling contract as the VNC tools above.
+        def _term_console(vmid: int, actions: list) -> dict:
+            journal = os.environ.get("WATCHKEEP_JOURNAL", "")
+            try:
+                result = run_term_actions(
+                    int(vmid), actions,
+                    journal=Path(journal) if journal else None)
+                tail, truncated = _term_text_tail(str(result.get("text", "")))
+                return {"vmid": int(vmid), "text": tail,
+                        "truncated": truncated}
+            except ConsoleError as exc:
+                return {"error_class": type(exc).__name__, "hint": str(exc)}
+            except Exception as exc:  # class name only; messages may carry secrets
+                return {"error_class": type(exc).__name__,
+                        "hint": "term console action failed"}
+
+        @server.tool()
+        def console_term_type(vmid: int, text: str,
+                              press_enter: bool = True) -> dict:
+            """Type text into an LXC guest terminal (termproxy), optionally press Enter, then return the terminal text seen (tail, capped)."""
+            actions: list = [("text", text)]
+            if press_enter:
+                actions.append(("key", "enter"))
+            return _term_console(vmid, actions)
+
+        @server.tool()
+        def console_term_read(vmid: int) -> dict:
+            """Read an LXC guest terminal without sending input; returns the terminal text seen (tail, capped)."""
+            return _term_console(vmid, [])
 
     return server
 

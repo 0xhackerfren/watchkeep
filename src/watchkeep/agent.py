@@ -57,6 +57,10 @@ SKILLS: dict[str, tuple[str, ...]] = {
     ),
     "backup_assurance": ("backup_restore_evidence", "nas_capacity_summary"),
     "fleet_reconcile": ("watchkeep_fleet_plan",),
+    "remote_access": (
+        "tailscale_device_summary", "tailscale_subnet_router_summary",
+        "proxmox_guest_inventory",
+    ),
 }
 
 

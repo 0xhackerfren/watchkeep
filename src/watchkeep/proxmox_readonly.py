@@ -475,7 +475,8 @@ class ProxmoxReader:
 
     def version(self) -> dict[str, Any]:
         """PVE build identity (version, release, repoid)."""
-        data = self._read_one("/api2/json/nodes/proxmox/version")
+        node = self._first_online_node()
+        data = self._read_one(f"/api2/json/nodes/{node}/version")
         keep = ("version", "release", "repoid")
         return {key: str(data.get(key, ""))[:64] for key in keep if key in data}
 

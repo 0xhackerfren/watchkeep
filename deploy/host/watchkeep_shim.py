@@ -39,6 +39,10 @@ BRIDGE_RE = re.compile(r"^vmbr\d{1,3}$")
 CLOUDINIT_RE = re.compile(r"^[A-Za-z0-9_.-]{1,64}:cloudinit$")
 BOOT_RE = re.compile(r"^order=(scsi0|ide0|scsi1)$")
 FLAG_RE = re.compile(r"^[01]$")
+# PVE host-boot startup directive: order=<n>[,up=<s>][,down=<s>].
+STARTUP_RE = re.compile(
+    r"^((order=\d{1,3})(,up=\d{1,3})?(,down=\d{1,3})?"
+    r"|(up=\d{1,3})(,down=\d{1,3})?|(down=\d{1,3}))$")
 TAGS_RE = re.compile(r"^[A-Za-z0-9,;=_-]{0,120}$")
 DISK_REF_RE = re.compile(r"^[A-Za-z0-9_.-]+:vm-\d+-disk-\d+(,discard=on)?$")
 # A disk spec either creates a new thin volume (<storage>:<size_gb>) or
@@ -84,6 +88,48 @@ def _protected_vmids():
 
 RECIPE_DIR = "/usr/local/share/watchkeep-recipes"
 RECIPE_NAME_RE = re.compile(r"^[a-z0-9_-]{1,64}$")
+
+# Fixed LXC guest-exec recipes (ct.guest-exec): script text is fixed in
+# this source, never caller-supplied. The only interpolated value is the
+# validated route list. The guest auth key is never a parameter; the setup
+# recipe reads /root/.watchkeep-tailscale-authkey inside the guest when
+# present (operator-written, mode 600) and refuses to enroll without it.
+CT_GUEST_RECIPES = frozenset({"tailscale-status", "tailscale-setup"})
+ROUTES_RE = re.compile(
+    r"^(\d{1,3}\.){3}\d{1,3}/\d{1,2}"
+    r"(,(\d{1,3}\.){3}\d{1,3}/\d{1,2}){0,7}$")
+_TAILSCALE_STATUS_SCRIPT = (
+    "command -v tailscale >/dev/null 2>&1 || "
+    "{ echo NO_TAILSCALE_CLI; exit 0; }; "
+    "ls -l /dev/net/tun 2>&1 | cut -c1-60; "
+    "tailscale version 2>/dev/null | head -1; "
+    "tailscale status --json 2>/dev/null | "
+    "grep -E '\"BackendState\"|\"TUN\"|\"Health\"' | head -4; "
+    "true")
+_TAILSCALE_SETUP_SCRIPT = (
+    "export DEBIAN_FRONTEND=noninteractive; "
+    "printf 'net.ipv4.ip_forward = 1\\nnet.ipv6.conf.all.forwarding = 1\\n' "
+    "> /etc/sysctl.d/99-tailscale.conf; "
+    "sysctl -p /etc/sysctl.d/99-tailscale.conf; "
+    "command -v tailscale >/dev/null 2>&1 || "
+    "{ apt-get update -qq && apt-get install -y -qq curl ethtool && "
+    ". /etc/os-release && "
+    "curl -fsSL \"https://pkgs.tailscale.com/stable/debian/"
+    "${VERSION_CODENAME}.noarmor.gpg\" "
+    "-o /usr/share/keyrings/tailscale-archive-keyring.gpg && "
+    "curl -fsSL \"https://pkgs.tailscale.com/stable/debian/"
+    "${VERSION_CODENAME}.tailscale-keyring.list\" "
+    "-o /etc/apt/sources.list.d/tailscale.list && "
+    "apt-get update -qq && apt-get install -y -qq tailscale; }; "
+    "ethtool -K eth0 rx-udp-gro-forwarding on rx-gro-list off "
+    ">/dev/null 2>&1 || true; "
+    "systemctl enable --now tailscaled; "
+    "if [ -f /root/.watchkeep-tailscale-authkey ]; then "
+    "export TS_AUTHKEY=\"$(cat /root/.watchkeep-tailscale-authkey)\"; "
+    "elif tailscale status --json 2>/dev/null | "
+    "grep -q '\"BackendState\": \"Running\"'; then :; "
+    "else echo AUTHKEY_FILE_MISSING; exit 3; fi; "
+    "tailscale up --advertise-routes=__ROUTES__ --accept-routes=false")
 
 
 def journal(record):
@@ -165,7 +211,7 @@ def _lxc_set_builder(p):
 
 
 QEMU_CONFIG_KEYS = {
-    "cores": NUM_RE, "memory": NUM_RE, "onboot": FLAG_RE,
+    "cores": NUM_RE, "memory": NUM_RE, "onboot": FLAG_RE, "startup": STARTUP_RE,
     "protection": FLAG_RE, "tags": TAGS_RE, "boot": BOOT_RE,
     "description": DESCRIPTION_RE, "ide2": CLOUDINIT_RE,
     "scsi0": DISK_REF_RE, "scsi1": BY_ID_DISK_RE,
@@ -180,14 +226,21 @@ for _slot in range(1, 8):
     QEMU_CONFIG_KEYS[f"net{_slot}"] = QEMU_CONFIG_KEYS["net0"]
 del _slot
 
+_LXC_NET_RE = re.compile(
+    r"^name=eth[0-3],bridge=vmbr\d{1,3}(,tag=\d{1,4})?"
+    r"(,ip=(\d{1,3}\.){3}\d{1,3}/\d{1,2}(,gw=(\d{1,3}\.){3}\d{1,3})?|dhcp)?$")
 LXC_CONFIG_KEYS = {
-    "cores": NUM_RE, "memory": NUM_RE, "onboot": FLAG_RE,
+    "cores": NUM_RE, "memory": NUM_RE, "onboot": FLAG_RE, "startup": STARTUP_RE,
     "protection": FLAG_RE, "tags": TAGS_RE,
     "unprivileged": FLAG_RE, "hostname": NAME_RE,
     "rootfs": re.compile(r"^[A-Za-z0-9_.-]+:\d+$"),
-    "net0": re.compile(r"^name=eth[0-3],bridge=vmbr\d(,ip=dhcp)?$"),
+    "net0": _LXC_NET_RE,
     "description": DESCRIPTION_RE,
 }
+# Additional NIC slots (segment uplinks such as a dedicated VLAN leg).
+for _slot in range(1, 4):
+    LXC_CONFIG_KEYS[f"net{_slot}"] = _LXC_NET_RE
+del _slot
 
 def _node_service_builder(p):
     if p["service"] in DENY_SERVICES:
@@ -324,6 +377,10 @@ REGISTRY = {
         {"vmid": VMID_RE, "device": re.compile(r"^/dev/net/tun$")},
         lambda p: [PCT, "set", p["vmid"], "-dev0", "/dev/net/tun"],
     ),
+    "ct.guest-exec": (
+        {"vmid": VMID_RE, "recipe": RECIPE_NAME_RE},
+        None,  # handled specially: fixed recipes run inside the LXC guest
+    ),
     "vm.migrate": (
         {"vmid": VMID_RE, "target": NAME_RE, "online": FLAG_RE},
         lambda p: (guard_destructive(int(p["vmid"])),
@@ -367,6 +424,8 @@ def build_argv(op, params):
         return pool_add_guest_argv(params)
     if op == "vm.guest-exec":
         return guest_exec_argv(params)
+    if op == "ct.guest-exec":
+        return ct_guest_exec_argv(params)
     schema, builder = REGISTRY[op]
     validate(params, schema)
     argv = builder(params)
@@ -397,13 +456,58 @@ def pool_add_guest_argv(params):
     return argv
 
 
+def ct_guest_exec_argv(params):
+    """Fixed-recipe LXC exec: no caller script text, no args, no secrets.
+
+    Recipe text comes from this source only. The sole interpolated value
+    is the setup route list, validated to bare IPv4 CIDRs before it ever
+    reaches the guest shell string.
+    """
+    if not isinstance(params, dict):
+        raise ValueError("params must be an object")
+    extra = set(params) - {"vmid", "recipe", "routes"}
+    if extra:
+        raise ValueError(f"unknown parameters: {sorted(extra)}")
+    if not VMID_RE.match(str(params.get("vmid", ""))):
+        raise ValueError("invalid or missing parameter: vmid")
+    recipe = params.get("recipe")
+    if recipe not in CT_GUEST_RECIPES:
+        raise ValueError(f"unknown ct guest-exec recipe: {recipe}")
+    guard_destructive(int(params["vmid"]))
+    if recipe == "tailscale-status":
+        if "routes" in params:
+            raise ValueError("routes is only valid for the tailscale-setup recipe")
+        script = _TAILSCALE_STATUS_SCRIPT
+    else:
+        routes = params.get("routes")
+        if not isinstance(routes, str) or not ROUTES_RE.match(routes):
+            raise ValueError("invalid or missing parameter: routes")
+        script = _TAILSCALE_SETUP_SCRIPT.replace("__ROUTES__", routes)
+    return [PCT, "exec", params["vmid"], "--", "/bin/bash", "-lc", script]
+
+
 def guest_exec_argv(params):
-    recipe_path = os.path.join(RECIPE_DIR, params["recipe"] + ".sh")
+    """Fixed-recipe VM guest exec: validated params only, no caller args.
+
+    The recipe name must match the strict recipe-name grammar and the
+    recipe file must be deployed on the host. Caller-supplied argument
+    text is never concatenated into the guest shell command: recipes
+    that need parameters bake them into the deployed recipe file.
+    """
+    if not isinstance(params, dict):
+        raise ValueError("params must be an object")
+    extra = set(params) - {"vmid", "recipe"}
+    if extra:
+        raise ValueError(f"unknown parameters: {sorted(extra)}")
+    if not VMID_RE.match(str(params.get("vmid", ""))):
+        raise ValueError("invalid or missing parameter: vmid")
+    recipe = params.get("recipe")
+    if not isinstance(recipe, str) or not RECIPE_NAME_RE.match(recipe):
+        raise ValueError("invalid or missing parameter: recipe")
+    recipe_path = os.path.join(RECIPE_DIR, recipe + ".sh")
     if not os.path.isfile(recipe_path):
-        raise ValueError(f"recipe not deployed: {params['recipe']}")
-    command = f"/usr/local/share/watchkeep-recipes/{params['recipe']}.sh"
-    if params.get("args"):
-        command += " " + params["args"]
+        raise ValueError(f"recipe not deployed: {recipe}")
+    command = f"/usr/local/share/watchkeep-recipes/{recipe}.sh"
     return [QM, "guest", "exec", params["vmid"], "--", "/bin/bash", "-lc", command]
 
 
