@@ -1,0 +1,25 @@
+{
+  "name": "watchkeep",
+  "owner": {
+    "name": "Watchkeep Authors"
+  },
+  "metadata": {
+    "description": "Autonomous security and network engineer for private clouds: read-only MCP observation, journaled harness skills, and plan-only proposals with deterministic executor recipes.",
+    "version": "0.2.1",
+    "repository": "https://github.com/0xhackerfren/watchkeep"
+  },
+  "plugins": [
+    {
+      "name": "watchkeep",
+      "source": {
+        "source": "github",
+        "repo": "0xhackerfren/watchkeep",
+        "ref": "a723b52efb57428ea21c522b1df21731d4e0a992"
+      },
+      "description": "Autonomous security and network engineer for private clouds: read-only MCP observation, journaled harness skills, and plan-only proposals with deterministic executor recipes.",
+      "minClientVersions": {
+        "cursor": "3.0.0"
+      }
+    }
+  ]
+}
