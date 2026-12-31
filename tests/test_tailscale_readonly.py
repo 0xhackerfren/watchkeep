@@ -27,10 +27,14 @@ from watchkeep.tailscale_readonly import (
 from watchkeep.tools import by_name
 
 REPO = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location(
-    "sync_public", REPO / "scripts" / "sync_public.py")
-sync_public = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(sync_public)
+# sync_public.py is private-only staging tooling (excluded from the
+# public tree). Denylist tests below need it and skip when absent.
+_SYNC_PATH = REPO / "scripts" / "sync_public.py"
+sync_public = None
+if _SYNC_PATH.exists():
+    _spec = importlib.util.spec_from_file_location("sync_public", _SYNC_PATH)
+    sync_public = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(sync_public)
 
 POISON = ("POISON-NAME", "POISON-HOST", "POISON-EMAIL", "POISON-IP",
           "POISON-DNS", "POISON-NODEKEY", "POISON-MACHINEKEY",
@@ -224,6 +228,7 @@ class WiringTests(unittest.TestCase):
         self.assertIn("tailscale.devices_summary", SNAPSHOT_TOOLS)
 
 
+@unittest.skipUnless(sync_public is not None, "sync_public is private-only staging tooling")
 class DenylistTailscaleTests(unittest.TestCase):
     def labels(self, text):
         return {label for _matched, label in sync_public.scan_text(text)}

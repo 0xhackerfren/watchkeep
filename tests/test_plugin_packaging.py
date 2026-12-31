@@ -28,7 +28,10 @@ def _load(name, path):
 
 
 gen = _load("gen_plugin_marketplace", ROOT / "scripts" / "gen_plugin_marketplace.py")
-sync_public = _load("sync_public_plugin", ROOT / "scripts" / "sync_public.py")
+# sync_public.py is private-only staging tooling (excluded from the
+# public tree); the allowlist test skips when it is absent.
+_SYNC_PATH = ROOT / "scripts" / "sync_public.py"
+sync_public = _load("sync_public_plugin", _SYNC_PATH) if _SYNC_PATH.exists() else None
 
 
 class ManifestTests(unittest.TestCase):
@@ -140,6 +143,7 @@ class McpLaunchTests(unittest.TestCase):
         self.assertIn(__version__, proc.stdout)
 
 
+@unittest.skipUnless(sync_public is not None, "sync_public is private-only staging tooling")
 class SyncAllowlistTests(unittest.TestCase):
     def test_plugin_paths_included_private_tools_excluded(self):
         for pattern in (".cursor-plugin/*", "plugin.json", "mcp.json",
